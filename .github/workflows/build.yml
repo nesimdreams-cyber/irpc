@@ -1,0 +1,22 @@
+name: Build IPA
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build App
+        run: |
+          xcodebuild -project iRPC.xcodeproj -scheme iRPC -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CONFIGURATION_BUILD_DIR=build
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -r build/*.app Payload/
+          zip -r iRPC.ipa Payload
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: iRPC-IPA
+          path: iRPC.ipa
